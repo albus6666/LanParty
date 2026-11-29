@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session, globalShortcut, clipboard, screen, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, session, globalShortcut, clipboard, screen, nativeTheme, powerMonitor } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -109,7 +109,7 @@ else app.whenReady().then(async () => {
     updates = createUpdates(autoUpdater, state => send('update-state', state));
   }
   handle('init', () => ({ settings, peers: service.listPeers(), network: { ...service.status(), error: startupError || service.lastError }, version: app.getVersion(), platform: process.platform, displays: displayList(), update: updates?.getState() }));
-  handle('update:check', () => updates?.check());
+  handle('update:check', () => updates?.check(true));
   handle('update:install', () => updates?.install());
   handle('save', patch => {
     if (!patch || typeof patch !== 'object') return settings;
@@ -174,7 +174,10 @@ else app.whenReady().then(async () => {
   globalShortcut.register('CommandOrControl+Shift+O', () => { saveOverlay({ enabled: !settings.overlay.enabled }); notifySettings(); });
   globalShortcut.register('CommandOrControl+Shift+L', () => { saveOverlay({ locked: !settings.overlay.locked }); notifySettings(); });
   app.on('second-instance', () => { if (window) { if (window.isMinimized()) window.restore(); window.focus(); } });
-  void updates?.check();
+  if (updates) {
+    updates.start();
+    powerMonitor.on('resume', updates.checkAfterResume);
+  }
 }).catch(error => { console.error(error); app.quit(); });
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', event => {

@@ -477,21 +477,22 @@ async function stats() {
 }
 function renderUpdate(state) {
   $('app-updates').hidden = !state;
+  $('app-update-indicator').hidden = !state?.version;
   if (!state) return;
-  const { status, version } = state;
+  const { status, version, failed } = state;
   const message = {
     checking: 'Проверяем обновления…',
+    available: failed ? `Не удалось обновить LanParty до версии ${version}. Можно повторить.` : `Доступна версия ${version}.`,
     downloading: `Скачиваем версию ${version}…`,
-    ready: `Версия ${version} готова к установке.`,
     current: 'У вас последняя версия.',
-    installing: 'Перезапускаем LanParty…',
-    error: 'Не удалось обновить LanParty. Попробуйте ещё раз.'
+    installing: 'Устанавливаем обновление и перезапускаем LanParty…',
+    error: 'Не удалось проверить обновления. Попробуйте ещё раз.'
   }[status] || '';
   const button = $('app-update-action');
   const statusLine = $('app-update-status');
   button.disabled = ['checking', 'downloading', 'installing'].includes(status);
-  button.textContent = status === 'ready' || status === 'installing' ? 'Установить и перезапустить' : 'Проверить обновления';
-  button.onclick = () => (status === 'ready' ? api.installUpdate() : api.checkForUpdate())
+  button.textContent = version ? 'Обновить' : 'Проверить обновления';
+  button.onclick = () => (status === 'available' ? api.installUpdate() : api.checkForUpdate())
     .catch(() => toast('Не удалось запустить обновление LanParty'));
   statusLine.hidden = !message;
   statusLine.textContent = message;

@@ -20,3 +20,4 @@
 .participant.loud .transmission-badge{color:var(--warning);border-color:var(--warning);background:var(--warning-bg)}
 [data-transmission=transition] .transmission-badge,.mic-transmission[data-transmission=transition]{color:var(--warning);border-color:var(--warning)}
 .mic-transmission[data-transmission=sending]{color:var(--success)}
+#app-update-indicator{box-shadow:0 0 0 3px var(--success-bg);vertical-align:middle}
