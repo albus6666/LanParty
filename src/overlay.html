@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>LanParty — Оверлей</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body data-theme="light">
+  <div class="overlay-panel">
+    <header>
+      <div class="heading"><strong>LanParty</strong><span id="online-count"></span></div>
+      <div class="window-actions">
+        <button id="lock" title="Пропускать нажатия в игру · Ctrl+Shift+L" aria-label="Пропускать нажатия в игру"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg></button>
+        <button id="hide" title="Скрыть · Ctrl+Shift+O" aria-label="Скрыть оверлей">×</button>
+      </div>
+    </header>
+    <div id="overlay-people" role="list" aria-label="Участники голосовой связи"></div>
+    <div id="overlay-empty" hidden>Других участников в сети нет.</div>
+    <footer><span id="interaction-mode">Ctrl+Shift+L · вернуться в игру</span></footer>
+  </div>
+  <script type="module" src="overlay-renderer.js"></script>
+</body>
+</html>

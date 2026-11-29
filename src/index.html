@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>LanParty</title><link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="m2 2 20 20M9 9v2a3 3 0 0 0 5 2M9 5a3 3 0 0 1 6 0v4M5 10v2a7 7 0 0 0 12 5m2-5v-2M12 19v3m-4 0h8"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="4" height="9" rx="2"/><rect x="17" y="12" width="4" height="9" rx="2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></symbol>
+  </defs></svg>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="app-title">LanParty <span id="version"></span></div>
+      <section id="app-updates" class="settings-section" aria-label="Обновления LanParty" hidden>
+        <button type="button" id="app-update-action" class="text-button">Проверить обновления</button>
+        <p id="app-update-status" class="field-help" role="status" hidden></p>
+      </section>
+      <form id="profile-form" class="settings-section">
+        <label for="nickname">Ваш ник</label>
+        <div class="name-field"><input id="nickname" maxlength="32" autocomplete="off" placeholder="Ник" required><button type="submit" id="save-name" title="Сохранить ник" aria-label="Сохранить ник">OK</button></div>
+      </form>
+      <section class="settings-section">
+        <h2>Микрофон</h2>
+        <label for="input-device">Устройство ввода</label>
+        <select id="input-device"><option value="default">По умолчанию в системе</option></select>
+        <div class="volume-label"><label for="mic-volume">Громкость микрофона</label><output id="mic-volume-value" for="mic-volume">100%</output></div>
+        <input id="mic-volume" type="range" min="0" max="200" value="100" aria-label="Громкость моего микрофона">
+        <div class="meter-caption">Вход микрофона · до обработки</div>
+        <div class="meter-row"><div class="meter raw-meter" id="raw-meter" aria-label="Сырой вход микрофона, не передача"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>Датчик входа</span></div>
+        <div class="meter-caption">Звук собеседникам · после приглушения</div>
+        <div class="meter-row"><div class="meter" id="mic-meter" aria-label="Звук после обработки и приглушения"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div id="mic-label" class="mic-transmission">ВЫКЛЮЧЕН</div>
+      </section>
+      <section class="settings-section">
+        <h2>Наушники и динамики</h2>
+        <label for="output-device">Устройство вывода</label>
+        <select id="output-device"><option value="default">По умолчанию в системе</option></select>
+        <div class="volume-label"><label for="volume">Общая громкость</label><output id="volume-value" for="volume">85%</output></div>
+        <input id="volume" type="range" min="0" max="100" value="85" aria-label="Общая громкость друзей">
+      </section>
+      <section class="settings-section">
+        <h2>Качество голоса</h2>
+        <label for="audio-quality">Битрейт</label>
+        <select id="audio-quality" aria-describedby="quality-details quality-hint">
+          <option value="6k">6 кбит/с — минимальное</option><option value="8k">8 кбит/с — экономное</option><option value="12k">12 кбит/с — речь</option><option value="16k" selected>16 кбит/с — чёткая речь</option><option value="24k">24 кбит/с — хорошее</option><option value="32k">32 кбит/с — высокое</option>
+        </select>
+        <div id="quality-details" class="field-help"></div><p id="quality-hint" class="sr-only"></p>
+        <label for="playout-buffer" class="spaced-label">Буфер воспроизведения</label>
+        <select id="playout-buffer"><option value="10">10 мс — меньше задержка</option><option value="20">20 мс</option><option value="40">40 мс — для Wi-Fi</option><option value="60">60 мс — нестабильная сеть</option></select>
+      </section>
+      <details class="settings-section audio-options"><summary>Обработка микрофона</summary>
+        <label class="toggle-row"><span>Шумоподавление</span><input type="checkbox" id="noiseSuppression" checked></label>
+        <label class="toggle-row"><span>Устранение эха</span><input type="checkbox" id="echoCancellation" checked></label>
+        <label class="toggle-row"><span>Автогромкость для собеседников</span><input type="checkbox" id="autoGainControl" checked></label>
+        <p class="field-help">Выравнивает передаваемый голос после выбора микрофона. На сравнение входных уровней не влияет.</p>
+      </details>
+      <section class="settings-section theme-section"><label for="theme">Тема интерфейса</label><select id="theme"><option value="light">Светлая</option><option value="dark">Тёмная</option><option value="system">Как в системе</option></select></section>
+    </aside>
+    <main>
+      <header class="main-header"><div><h1>Участники <span id="people-count">1</span></h1><div class="network-line"><span class="status-dot"></span><span id="network-status">Подключение к сети…</span></div></div><button id="refresh" class="secondary-button">Обновить список</button></header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <details class="room-settings">
+        <summary>Микрофоны в одной комнате</summary>
+        <label for="room-peer">С кем сравнивать микрофоны</label>
+        <select id="room-peer"><option value="">Не сопрягать</option></select>
+        <div class="room-timing">
+          <div><div class="volume-label"><label for="room-delay">Задержка звука</label><output id="room-delay-value" for="room-delay">300 мс</output></div><input id="room-delay" type="range" min="0" max="500" step="10" value="300" aria-describedby="room-delay-help"><p id="room-delay-help" class="field-help">0 мс — без запаса. Чем меньше задержка, тем выше риск обрезать начало слова. Общая задержка также зависит от сети и оборудования.</p></div>
+          <div><div class="volume-label"><label for="room-hold">Удержание микрофона</label><output id="room-hold-value" for="room-hold">450 мс</output></div><input id="room-hold" type="range" min="0" max="1500" step="50" value="450" aria-describedby="room-hold-help"><p id="room-hold-help" class="field-help">Сохраняет выбор на паузах. Для пары используется большее значение из двух: чтобы уменьшить удержание, снизьте его у обоих.</p></div>
+        </div>
+        <p id="room-effective" class="field-help"></p>
+        <p id="room-status" role="status">Сопряжение выключено</p>
+        <p class="field-help">На обоих компьютерах выберите друг друга. Сравнивается вход до автогромкости и ползунка усиления; автогромкость можно оставить включённой. Второй микрофон закрывается до 0% после короткого перехода. При одновременной речи более тихий голос может пропасть. Чтобы слышать друг друга только напрямую, поставьте взаимную громкость на 0%.</p>
+      </details>
+      <section class="overlay-settings" aria-label="Настройки оверлея">
+        <div class="overlay-settings-top"><h2>Оверлей</h2><label class="inline-check"><input type="checkbox" id="overlay-enabled"> Показывать поверх окон <kbd>Ctrl+Shift+O</kbd></label></div>
+        <div class="overlay-controls"><label class="inline-check"><input type="checkbox" id="overlay-locked"> Пропускать нажатия в игру</label><span class="field-help">Переключить: <kbd>Ctrl+Shift+L</kbd></span></div>
+        <div class="overlay-options"><label>Экран<select id="overlay-display"></select></label><label>Непрозрачность<span class="opacity-control"><input id="overlay-opacity" type="range" min="60" max="100" value="96"><output id="overlay-opacity-value">96%</output></span></label></div>
+        <p class="field-help">Перетаскивайте оверлей за заголовок. В игре используйте оконный режим или режим без рамки.</p>
+      </section>
+      <section class="people-section" aria-label="Список участников"><div class="list-heading"><span>Участник и состояние</span><span>Громкость для вас</span></div><div id="participants" class="participants"></div><div id="empty-state" class="empty-state">Других участников в сети пока нет.</div></section>
+      <footer><div class="call-info"><span id="call-indicator" class="status-dot"></span><div><strong id="call-title">Голос выключен</strong><span id="call-subtitle">Включите голос для разговора</span></div></div><div class="call-actions"><button id="mute" class="icon-button" title="Микрофон · Ctrl+Shift+M" aria-label="Отключить микрофон" aria-pressed="false"><svg><use href="#i-mic"/></svg></button><button id="deafen" class="icon-button" title="Отключить звук и микрофон" aria-label="Отключить звук" aria-pressed="false"><svg><use href="#i-headphones"/></svg></button><button id="join" class="primary-button"><span>Включить голос</span><svg><use href="#i-arrow"/></svg></button></div></footer>
+      <details class="diagnostics"><summary>Диагностика сети <span id="local-address"></span></summary><p id="diagnostic-text"></p><button id="copy-diagnostics" class="text-button">Скопировать диагностику</button></details>
+    </main>
+  </div><div id="toast" role="status" hidden></div><script src="renderer.js" type="module"></script>
+</body></html>

@@ -1,0 +1,72 @@
+{
+  "name": "lanparty-voice",
+  "version": "0.4.5",
+  "description": "Голосовая связь с друзьями в локальной сети",
+  "author": "LanParty",
+  "license": "MIT",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/network.test.cjs test/audio-quality.test.mjs test/ui-state.test.mjs test/overlay.test.cjs test/room-mic.test.mjs test/voice-normalizer.test.mjs test/transmission.test.mjs test/updates.test.cjs",
+    "test:app": "node test/app.cjs",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:win:portable": "electron-builder --win portable --x64 --publish never",
+    "build:linux": "electron-builder --linux AppImage --x64",
+    "build:linux:archive": "electron-builder --linux tar.gz --x64",
+    "test:features": "node test/features.cjs",
+    "test:room-audio": "node test/room-audio.cjs",
+    "test:voice-processing": "node test/voice-processing.cjs",
+    "test:compatibility": "node test/compatibility.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.15.6",
+    "playwright": "1.65.1"
+  },
+  "build": {
+    "appId": "local.lanparty.voice",
+    "productName": "LanParty",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "publish": null,
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "publish": {
+        "provider": "github",
+        "owner": "albus6666",
+        "repo": "LanParty"
+      },
+      "icon": "assets/icon.ico",
+      "artifactName": "LanParty-${version}-Windows-x64.exe"
+    },
+    "nsis": {
+      "artifactName": "LanParty-${version}-Windows-x64-Setup.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "requestExecutionLevel": "user",
+      "unpackDirName": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png",
+      "category": "Network",
+      "artifactName": "LanParty-${version}-Linux-${arch}.${ext}"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
+  }
+}
